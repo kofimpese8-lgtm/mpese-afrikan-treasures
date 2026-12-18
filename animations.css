@@ -121,10 +121,11 @@ html {
     transform: translateX(-100%);
   }
 }.hero small {
-  display: inline-block !important;
+  display: inline-block;
   color: #B89B65;
-  animation: spinTagline 4s linear infinite !important;
-  transform-origin: center center;
+  letter-spacing: 4px;
+  animation: none !important;
+}
 }
 
 @keyframes spinTagline {
