@@ -124,3 +124,38 @@ html {
   87.5% { transform: translate(27px, 65px); }
   100% { transform: translate(0, 70px); }
 }
+/* Circular text orbit */
+.orbit {
+  width: 260px;
+  height: 260px;
+  position: relative;
+  margin: 30px auto;
+  border-radius: 50%;
+}
+
+.orbit-text {
+  position: absolute;
+  inset: 0;
+  animation: orbit 12s linear infinite;
+}
+
+.orbit-text span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #B89B65;
+  white-space: nowrap;
+  letter-spacing: 3px;
+  transform: translate(-50%, -50%) translateX(130px);
+  animation: keepUpright 12s linear infinite;
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes keepUpright {
+  to {
+    transform: translate(-50%, -50%) translateX(130px) rotate(-360deg);
+  }
+}
