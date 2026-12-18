@@ -369,3 +369,48 @@ async function checkout() {
     alert(error.message || "Unable to connect to Paystack.");
   }
 }
+renderCategories();
+renderProducts();
+updateCart();
+ </script 
+// Verify Paystack payment when customer returns
+(async function verifyReturnedPayment() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+
+  if (!reference) return;
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/verify-payment",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ reference })
+      }
+    );
+
+    const result = await response.json();
+
+    if (response.ok && result.verified === true) {
+      localStorage.removeItem("pendingPaystackCart");
+      cart = [];
+      updateCart();
+
+      alert("Payment verified successfully! Thank you for shopping with MPƐSƐ AFRIKAN TREASURES.");
+    } else {
+      alert("Payment has not been verified. Please contact us before trying again.");
+    }
+
+    window.history.replaceState(
+      {},
+      document.title,
+      window.location.pathname
+    );
+
+  } catch (error) {
+    alert("We could not verify your payment. Please contact us.");
+  }
+})();
