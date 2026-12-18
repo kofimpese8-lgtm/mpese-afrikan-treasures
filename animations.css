@@ -95,7 +95,7 @@ html {
 
 @keyframes orbitText {
   from {
-    transform: rotate(0deg) translateX(150px) rotate(0deg);
+    transform: rotate(360deg) translateX(150px) rotate(0deg);
   }
   to {
     transform: rotate(360deg) translateX(150px) rotate(-360deg);
