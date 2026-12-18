@@ -322,6 +322,7 @@ function closeCart(){
  document.getElementById("cart-panel").style.display="none";
 }
 
+
 async function checkout() {
   if (cart.length === 0) {
     alert("Your cart is empty.");
@@ -356,17 +357,15 @@ async function checkout() {
       throw new Error(result.error || "Payment could not be started.");
     }
 
+    // Keep a copy until payment is verified
+    localStorage.setItem(
+      "pendingPaystackCart",
+      JSON.stringify(cart)
+    );
+
     window.location.href = result.authorization_url;
 
   } catch (error) {
     alert(error.message || "Unable to connect to Paystack.");
   }
 }
-
-renderCategories();
-renderProducts();
-updateCart();
-</script>
-</body>
-</html>
-
