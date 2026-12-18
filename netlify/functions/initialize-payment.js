@@ -143,12 +143,11 @@ exports.handler = async (event) => {
       })
     };
 
-  } catch (error) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        error: "Unable to initialize payment or save order"
-      })
-    };
-  }
-};
+} catch (error) {
+  return {
+    statusCode: 500,
+    body: JSON.stringify({
+      error: "Unable to initialize payment or save order"
+    })
+  };
+}
