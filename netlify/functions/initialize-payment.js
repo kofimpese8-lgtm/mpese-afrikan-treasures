@@ -8,25 +8,64 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { email, amount } = JSON.parse(event.body || "{}");
+    const { email, cart } = JSON.parse(event.body || "{}");
 
     if (
       typeof email !== "string" ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !Number.isFinite(amount) ||
-      amount <= 0 ||
-      amount > 100000
+      !Array.isArray(cart) ||
+      cart.length === 0 ||
+      cart.length > 50
     ) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: "Invalid email or amount" })
+        body: JSON.stringify({ error: "Invalid order details" })
       };
+    }
+
+    // Trusted server-side catalogue pricing
+    const categories = {
+      Jewellery: { count: 50, prefix: "JEW", base: 80 },
+      Kente: { count: 50, prefix: "KEN", base: 250 },
+      Artefacts: { count: 70, prefix: "ART", base: 100 },
+      Clothing: { count: 50, prefix: "CLO", base: 120 },
+      Heritage: { count: 50, prefix: "HER", base: 100 }
+    };
+
+    const products = {};
+
+    for (const category of Object.values(categories)) {
+      for (let i = 0; i < category.count; i++) {
+        const id = `${category.prefix}-${String(i + 1).padStart(3, "0")}`;
+
+        products[id] = category.base + ((i * 37) % 450);
+      }
+    }
+
+    let total = 0;
+
+    for (const item of cart) {
+      if (
+        !item ||
+        typeof item.id !== "string" ||
+        !Number.isInteger(item.qty) ||
+        item.qty < 1 ||
+        item.qty > 10 ||
+        !Object.prototype.hasOwnProperty.call(products, item.id)
+      ) {
+        return {
+          statusCode: 400,
+          body: JSON.stringify({ error: "Invalid cart item" })
+        };
+      }
+
+      total += products[item.id] * item.qty;
     }
 
     const secret = process.env.PAYSTACK_SECRET_KEY;
 
     if (!secret) {
-      throw new Error("Paystack key is not configured");
+      throw new Error("Paystack key missing");
     }
 
     const response = await fetch(
@@ -39,7 +78,7 @@ exports.handler = async (event) => {
         },
         body: JSON.stringify({
           email,
-          amount: Math.round(amount * 100),
+          amount: Math.round(total * 100),
           currency: "GHS"
         })
       }
@@ -63,11 +102,13 @@ exports.handler = async (event) => {
         reference: result.data.reference
       })
     };
+
   } catch (error) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Unable to start payment" })
+      body: JSON.stringify({
+        error: "Unable to initialize payment"
+      })
     };
   }
 };
-
