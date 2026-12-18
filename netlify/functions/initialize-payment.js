@@ -3,18 +3,9 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
-      body: JSON.stringify({
-  email,
-  amount: Math.round(total * 100),
-  currency: "GHS",
-  callback_url: "https://mpeseafrikantreasures.netlify.app/",
-  metadata: {
-    cart: cart.map(item => ({
-      id: item.id,
-      qty: item.qty
-    }))
+      body: JSON.stringify({ error: "Method not allowed" })
+    };
   }
-})
 
   try {
     const { email, cart } = JSON.parse(event.body || "{}");
@@ -32,7 +23,6 @@ exports.handler = async (event) => {
       };
     }
 
-    // Trusted server-side catalogue pricing
     const categories = {
       Jewellery: { count: 50, prefix: "JEW", base: 80 },
       Kente: { count: 50, prefix: "KEN", base: 250 },
@@ -46,7 +36,6 @@ exports.handler = async (event) => {
     for (const category of Object.values(categories)) {
       for (let i = 0; i < category.count; i++) {
         const id = `${category.prefix}-${String(i + 1).padStart(3, "0")}`;
-
         products[id] = category.base + ((i * 37) % 450);
       }
     }
@@ -72,12 +61,16 @@ exports.handler = async (event) => {
     }
 
     const secret = process.env.PAYSTACK_SECRET_KEY;
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    if (!secret) {
-      throw new Error("Paystack key missing");
+    if (!secret || !supabaseUrl || !supabaseKey) {
+      throw new Error("Payment or database configuration missing");
     }
 
-    const response = await fetch(
+    const amount = Math.round(total * 100);
+
+    const paymentResponse = await fetch(
       "https://api.paystack.co/transaction/initialize",
       {
         method: "POST",
@@ -87,28 +80,66 @@ exports.handler = async (event) => {
         },
         body: JSON.stringify({
           email,
-          amount: Math.round(total * 100),
-          currency: "GHS"
+          amount,
+          currency: "GHS",
+          callback_url: "https://mpeseafrikantreasures.netlify.app/",
+          metadata: {
+            cart: cart.map(item => ({
+              id: item.id,
+              qty: item.qty
+            }))
+          }
         })
       }
     );
 
-    const result = await response.json();
+    const paymentResult = await paymentResponse.json();
 
-    if (!response.ok || !result.status) {
+    if (!paymentResponse.ok || !paymentResult.status) {
       return {
         statusCode: 400,
         body: JSON.stringify({
-          error: result.message || "Payment initialization failed"
+          error: paymentResult.message || "Payment initialization failed"
         })
       };
+    }
+
+    const reference = paymentResult.data.reference;
+
+    // Save the pending order in Supabase
+    const orderResponse = await fetch(
+      `${supabaseUrl.replace(/\/$/, "")}/rest/v1/orders`,
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          reference,
+          customer_email: email,
+          amount,
+          currency: "GHS",
+          status: "pending",
+          items: cart.map(item => ({
+            id: item.id,
+            qty: item.qty
+          }))
+        })
+      }
+    );
+
+    if (!orderResponse.ok) {
+      throw new Error("Could not save pending order");
     }
 
     return {
       statusCode: 200,
       body: JSON.stringify({
-        authorization_url: result.data.authorization_url,
-        reference: result.data.reference
+        authorization_url: paymentResult.data.authorization_url,
+        reference
       })
     };
 
@@ -116,7 +147,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 500,
       body: JSON.stringify({
-        error: "Unable to initialize payment"
+        error: "Unable to initialize payment or save order"
       })
     };
   }
