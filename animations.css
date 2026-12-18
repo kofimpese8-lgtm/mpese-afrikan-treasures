@@ -99,82 +99,34 @@ html {
     transform: translateY(0);
     letter-spacing: 4px;
   }
+}.hero {
+  position: relative;
+  overflow: visible;
 }
 
-.hero small:hover {
-  color: #222222;
-  transition: color .4s ease;
-}
 .hero small {
-  display: inline-block;
-  white-space: nowrap;
+  display: block;
+  width: max-content;
+  position: relative;
   color: #B89B65;
   letter-spacing: 4px;
-  animation: taglineMove 8s linear infinite;
+  animation: orbitText 6s linear infinite;
 }
 
-@keyframes taglineMove {
-  from {
-    transform: translateX(100%);
+@keyframes orbitText {
+  0% {
+    transform: translate(120px, 0);
   }
-  to {
-    transform: translateX(-100%);
+  25% {
+    transform: translate(0, 80px);
   }
-}.hero small {
-  display: inline-block;
-  color: #B89B65;
-  letter-spacing: 4px;
-  animation: none !important;
-}
-}
-
-@keyframes spinTagline {
-  from {
-    transform: rotate(0deg);
+  50% {
+    transform: translate(-120px, 0);
   }
-  to {
-    transform: rotate(360deg);
+  75% {
+    transform: translate(0, -80px);
   }
-}
-.hero small {
-  display: inline-block;
-  white-space: nowrap;
-  color: #B89B65;
-  letter-spacing: 4px;
-
-  offset-path: circle(100px at 50% 50%);
-  offset-rotate: 0deg;
-  offset-distance: 0%;
-
-  animation: taglineOrbit 8s linear infinite;
-}
-
-@keyframes taglineOrbit {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-.hero small {
-  display: inline-block;
-  white-space: nowrap;
-  color: #B89B65;
-  letter-spacing: 4px;
-
-  offset-path: circle(100px at 50% 50%);
-  offset-rotate: 0deg;
-  offset-distance: 0%;
-
-  animation: taglineOrbit 8s linear infinite;
-}
-
-@keyframes taglineOrbit {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
+  100% {
+    transform: translate(120px, 0);
   }
 }
