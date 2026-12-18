@@ -104,29 +104,24 @@ html {
   overflow: visible;
 }
 
-/* Continuous circular orbit */
-.hero {
-  position: relative;
-}
-
+/* Smooth circular movement */
 .hero small {
   display: inline-block !important;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max-content;
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
   white-space: nowrap;
-  color: #806c4c;
-  letter-spacing: 4px;
-
-  offset-path: path("M 0,-120 A 120,120 0 1,1 0,120 A 120,120 0 1,1 0,-120");
-  offset-anchor: center;
-  offset-rotate: 0deg;
-
-  animation: heritageOrbit 8s linear infinite;
+  animation: roundMotion 8s linear infinite !important;
 }
 
-@keyframes heritageOrbit {
-  from { offset-distance: 0%; }
-  to { offset-distance: 100%; }
+@keyframes roundMotion {
+  0%   { transform: translate(0, -70px); }
+  12.5% { transform: translate(27px, -65px); }
+  25%  { transform: translate(50px, -50px); }
+  37.5% { transform: translate(65px, -27px); }
+  50%  { transform: translate(70px, 0); }
+  62.5% { transform: translate(65px, 27px); }
+  75%  { transform: translate(50px, 50px); }
+  87.5% { transform: translate(27px, 65px); }
+  100% { transform: translate(0, 70px); }
 }
