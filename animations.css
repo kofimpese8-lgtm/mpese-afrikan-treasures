@@ -81,3 +81,27 @@ html {
     scroll-behavior: auto !important;
   }
 }
+.hero small {
+  display: inline-block;
+  color: #B89B65;
+  letter-spacing: 4px;
+  animation: heritageReveal 2s ease-in-out both;
+}
+
+@keyframes heritageReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-15px);
+    letter-spacing: 8px;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 4px;
+  }
+}
+
+.hero small:hover {
+  color: #222222;
+  transition: color .4s ease;
+}
