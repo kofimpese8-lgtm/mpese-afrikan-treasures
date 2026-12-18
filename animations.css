@@ -105,3 +105,19 @@ html {
   color: #222222;
   transition: color .4s ease;
 }
+.hero small {
+  display: inline-block;
+  white-space: nowrap;
+  color: #B89B65;
+  letter-spacing: 4px;
+  animation: taglineMove 8s linear infinite;
+}
+
+@keyframes taglineMove {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
