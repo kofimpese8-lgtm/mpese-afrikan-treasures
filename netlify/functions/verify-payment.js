@@ -21,12 +21,42 @@ exports.handler = async (event) => {
     }
 
     const secret = process.env.PAYSTACK_SECRET_KEY;
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    if (!secret) {
-      throw new Error("Payment key missing");
+    if (!secret || !supabaseUrl || !supabaseKey) {
+      throw new Error("Configuration missing");
     }
 
-    const response = await fetch(
+    const baseUrl = supabaseUrl.replace(/\/$/, "");
+
+    // Find the original pending order
+    const orderResponse = await fetch(
+      `${baseUrl}/rest/v1/orders?reference=eq.${encodeURIComponent(reference)}&select=*`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`
+        }
+      }
+    );
+
+    if (!orderResponse.ok) {
+      throw new Error("Could not retrieve order");
+    }
+
+    const orders = await orderResponse.json();
+    const order = orders[0];
+
+    if (!order) {
+      return {
+        statusCode: 404,
+        body: JSON.stringify({ error: "Order not found" })
+      };
+    }
+
+    // Verify directly with Paystack
+    const paymentResponse = await fetch(
       `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
       {
         headers: {
@@ -35,79 +65,80 @@ exports.handler = async (event) => {
       }
     );
 
-    const result = await response.json();
+    const paymentResult = await paymentResponse.json();
 
-    if (!response.ok || !result.status) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Verification failed" })
-      };
+    if (!paymentResponse.ok || !paymentResult.status) {
+      throw new Error("Paystack verification failed");
     }
 
-    const payment = result.data;
-    const categories = {
-      JEW: { count: 50, base: 80 },
-      KEN: { count: 50, base: 250 },
-      ART: { count: 70, base: 100 },
-      CLO: { count: 50, base: 120 },
-      HER: { count: 50, base: 100 }
-    };
-
-    const cart = payment.metadata?.cart;
-
-    if (!Array.isArray(cart) || cart.length === 0) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Order details missing" })
-      };
-    }
-
-    let expectedTotal = 0;
-
-    for (const item of cart) {
-      const match = /^([A-Z]{3})-(\d{3})$/.exec(item.id || "");
-      const category = match && categories[match[1]];
-      const number = match ? Number(match[2]) : 0;
-
-      if (
-        !category ||
-        number < 1 ||
-        number > category.count ||
-        !Number.isInteger(item.qty) ||
-        item.qty < 1 ||
-        item.qty > 10
-      ) {
-        return {
-          statusCode: 400,
-          body: JSON.stringify({ error: "Invalid order details" })
-        };
-      }
-
-      expectedTotal +=
-        (category.base + (((number - 1) * 37) % 450)) * item.qty;
-    }
+    const payment = paymentResult.data;
 
     const verified =
       payment.status === "success" &&
-      payment.reference === reference &&
-      payment.currency === "GHS" &&
-      payment.amount === Math.round(expectedTotal * 100);
+      payment.reference === order.reference &&
+      payment.amount === order.amount &&
+      payment.currency === order.currency &&
+      payment.customer?.email?.toLowerCase() ===
+        order.customer_email.toLowerCase();
+
+    if (!verified) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ verified: false })
+      };
+    }
+
+    // Update the order only after successful verification
+    if (order.status !== "paid") {
+      const updateResponse = await fetch(
+        `${baseUrl}/rest/v1/orders?reference=eq.${encodeURIComponent(reference)}&status=eq.pending`,
+        {
+          method: "PATCH",
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            status: "paid",
+            paid_at: new Date().toISOString()
+          })
+        }
+      );
+
+      if (!updateResponse.ok) {
+        throw new Error("Could not update order");
+      }
+
+      const updatedOrders = await updateResponse.json();
+
+      if (!updatedOrders.length) {
+        return {
+          statusCode: 409,
+          body: JSON.stringify({
+            verified: false,
+            error: "Order status could not be updated"
+          })
+        };
+      }
+    }
 
     return {
       statusCode: 200,
       body: JSON.stringify({
-        verified,
-        status: payment.status,
-        reference: payment.reference,
-        amount: payment.amount,
-        currency: payment.currency
+        verified: true,
+        reference,
+        status: "paid"
       })
     };
 
   } catch (error) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Unable to verify payment" })
+      body: JSON.stringify({
+        error: "Unable to verify payment"
+      })
     };
   }
 };
