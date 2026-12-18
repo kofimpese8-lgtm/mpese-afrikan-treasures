@@ -121,21 +121,22 @@ html {
     transform: translateX(-100%);
   }
 }
-/* Continuous moving heritage tagline */
+/* Continuous circular rotation */
 .hero small {
   display: inline-block;
-  white-space: nowrap;
   color: #B89B65;
   letter-spacing: 4px;
-  animation: continuousMove 10s linear infinite;
-  will-change: transform;
+  animation: circleRotate 5s linear infinite;
+  transform-origin: center;
 }
 
-@keyframes continuousMove {
+@keyframes circleRotate {
   from {
-    transform: translateX(100vw);
+    transform: rotate(0deg);
   }
   to {
-    transform: translateX(-100%);
+    transform: rotate(360deg);
+  }
+}
   }
 }
