@@ -157,3 +157,24 @@ html {
     offset-distance: 100%;
   }
 }
+.hero small {
+  display: inline-block;
+  white-space: nowrap;
+  color: #B89B65;
+  letter-spacing: 4px;
+
+  offset-path: circle(100px at 50% 50%);
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+
+  animation: taglineOrbit 8s linear infinite;
+}
+
+@keyframes taglineOrbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
