@@ -121,3 +121,21 @@ html {
     transform: translateX(-100%);
   }
 }
+/* Continuous moving heritage tagline */
+.hero small {
+  display: inline-block;
+  white-space: nowrap;
+  color: #B89B65;
+  letter-spacing: 4px;
+  animation: continuousMove 10s linear infinite;
+  will-change: transform;
+}
+
+@keyframes continuousMove {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
