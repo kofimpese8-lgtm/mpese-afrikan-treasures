@@ -1,0 +1,65 @@
+
+/* MPƐSƐ AFRIKAN TREASURES ANIMATIONS */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero {
+  animation: fadeUp 1s ease-out;
+}
+
+.hero h1 {
+  animation: fadeUp 1.3s ease-out;
+}
+
+.category,
+.product {
+  transition: transform .4s ease,
+              box-shadow .4s ease;
+}
+
+.category:hover,
+.product:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 30px rgba(0,0,0,.08);
+}
+
+.product img {
+  transition: transform .6s ease;
+}
+
+.product:hover img {
+  transform: scale(1.06);
+}
+
+.gold-btn,
+.cart-btn,
+.actions button {
+  transition: all .3s ease;
+}
+
+.gold-btn:hover,
+.cart-btn:hover {
+  transform: translateY(-3px);
+  background: #c7aa73;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
