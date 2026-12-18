@@ -1,1 +1,329 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPƐSƐ AFRIKAN TREASURES</title>
+<meta name="description" content="Discover authentic African jewellery, Kente, artefacts, fashion and heritage treasures.">
+<style>
+:root {
+  --ivory:#F7F5F0;
+  --black:#222222;
+  --gold:#B89B65;
+  --white:#FFFFFF;
+  --muted:#77736C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--ivory);color:var(--black)}
+a{text-decoration:none;color:inherit}
+header{background:var(--white);border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.top{max-width:1200px;margin:auto;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-family:Georgia,serif;font-size:21px;letter-spacing:1px;font-weight:bold}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:22px;font-size:13px}
+nav a:hover{color:var(--gold)}
+.cart-btn,.gold-btn{background:var(--black);color:white;padding:12px 18px;border:0;cursor:pointer}
+.hero{max-width:1200px;margin:35px auto;padding:85px 35px;background:#e8e0d2;text-align:center}
+.hero small{letter-spacing:4px;color:#806c4c}
+.hero h1{font-family:Georgia,serif;font-size:clamp(36px,6vw,65px);font-weight:normal;margin:22px auto;max-width:750px}
+.hero p{color:#625e56;line-height:1.8;max-width:580px;margin:0 auto 25px}
+.gold-btn{background:var(--gold);color:#171717;display:inline-block;font-weight:bold}
+.section{max-width:1200px;margin:65px auto;padding:0 22px}
+.heading{text-align:center;margin-bottom:30px}
+.heading small{color:var(--gold);letter-spacing:3px}
+.heading h2{font:normal 35px Georgia,serif;margin-top:10px}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.category{padding:25px 12px;background:white;text-align:center;border:1px solid #eee;cursor:pointer}
+.category:hover{border-color:var(--gold)}
+.category strong{font:normal 17px Georgia,serif}
+.tools{display:flex;gap:12px;margin:25px 0;flex-wrap:wrap}
+.tools input,.tools select{padding:14px;border:1px solid #ddd;background:white;min-width:180px;flex:1}
+#products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.product{background:white;border:1px solid #eee;overflow:hidden}
+.product img{width:100%;height:230px;object-fit:cover;background:#e8e0d2}
+.product-info{padding:17px}
+.product-info small{color:var(--gold);font-size:11px;letter-spacing:1px}
+.product-info h3{font:normal 19px Georgia,serif;margin:10px 0}
+.price{font-weight:bold;margin-bottom:15px}
+.actions{display:flex;gap:7px}
+.actions button{flex:1;padding:11px 5px;border:1px solid var(--black);font-size:11px;cursor:pointer}
+.add{background:white;color:var(--black)}
+.buy{background:var(--black);color:white}
+.actions button:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+#cart-panel{display:none;position:fixed;inset:0;background:#0008;z-index:30;justify-content:flex-end}
+.cart-content{background:white;width:min(440px,100%);height:100%;padding:25px;overflow:auto}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.cart-head h2{font:normal 27px Georgia,serif}
+.close{font-size:26px;cursor:pointer;border:0;background:none}
+.cart-item{padding:15px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:12px}
+.cart-item button{padding:4px 9px;cursor:pointer}
+.total{font-size:20px;font-weight:bold;margin:25px 0}
+.checkout{width:100%;padding:15px;background:var(--gold);border:0;font-weight:bold;cursor:pointer}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:15px}
+footer{background:var(--black);color:white;padding:55px 20px;text-align:center;margin-top:80px}
+footer h2{font:normal 27px Georgia,serif;margin-bottom:15px}
+footer p{color:#ccc;line-height:2}
+@media(max-width:850px){#products{grid-template-columns:repeat(2,1fr)}nav{display:none}}
+@media(max-width:450px){#products{grid-template-columns:1fr 1fr;gap:10px}.product img{height:155px}.product-info{padding:10px}.actions{flex-direction:column}.hero{padding:60px 18px}.logo{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <a class="logo" href="#">MPƐSƐ <span>AFRIKAN</span> TREASURES</a>
+  <nav>
+   <a href="#home">Home</a>
+   <a href="#collections">Collections</a>
+   <a href="#shop">Shop</a>
+   <a href="#about">Our Story</a>
+   <a href="#contact">Contact</a>
+  </nav>
+  <button class="cart-btn" onclick="openCart()">Cart (<span id="cart-count">0</span>)</button>
+ </div>
+</header>
+
+<section class="hero" id="home">
+ <small>AFRICAN CULTURE • ART • HERITAGE</small>
+ <h1>Discover the Beauty of African Heritage</h1>
+ <p>Celebrating African craftsmanship, identity and tradition through timeless treasures and contemporary design.</p>
+ <a class="gold-btn" href="#shop">EXPLORE OUR COLLECTION</a>
+</section>
+
+<section class="section" id="collections">
+ <div class="heading">
+  <small>EXPLORE OUR WORLD</small>
+  <h2>Our Collections</h2>
+ </div>
+ <div class="categories" id="category-list"></div>
+</section>
+
+<section class="section" id="shop">
+ <div class="heading">
+  <small>CURATED WITH CULTURE</small>
+  <h2>Our Treasures</h2>
+ </div>
+ <div class="tools">
+  <input id="search" type="search" placeholder="Search our products..." oninput="renderProducts()">
+  <select id="filter" onchange="renderProducts()">
+   <option value="All">All Collections</option>
+   <option value="Jewellery">Jewellery</option>
+   <option value="Kente">Kente</option>
+   <option value="Artefacts">Artefacts</option>
+   <option value="Clothing">Clothing & Accessories</option>
+   <option value="Heritage">Heritage Collection</option>
+  </select>
+  <select id="sort" onchange="renderProducts()">
+   <option value="default">Sort: Featured</option>
+   <option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option>
+  </select>
+ </div>
+ <p id="result-count" style="margin-bottom:20px;color:#777;font-size:13px"></p>
+ <div id="products"></div>
+</section>
+
+<section class="section" id="about">
+ <div class="heading">
+  <small>OUR IDENTITY</small>
+  <h2>Rooted in Heritage. Inspired by Africa.</h2>
+ </div>
+ <p style="text-align:center;max-width:700px;margin:auto;line-height:2;color:#666">
+ MPƐSƐ AFRIKAN TREASURES celebrates the richness of African heritage.
+ We bring together traditional artistry, beautiful craftsmanship and
+ contemporary African expression. Every treasure tells a story.
+ </p>
+</section>
+
+<section class="section" id="contact">
+ <div class="heading">
+  <small>WE WOULD LOVE TO HEAR FROM YOU</small>
+  <h2>Contact Our Store</h2>
+ </div>
+ <p style="text-align:center;line-height:2">
+ Email: kofimpese8@gmail.com<br>
+ Ghana
+ </p>
+</section>
+
+<footer>
+ <h2>MPƐSƐ AFRIKAN TREASURES</h2>
+ <p>Celebrating African heritage, culture and craftsmanship.</p>
+ <p>© 2026 MPƐSƐ AFRIKAN TREASURES. All rights reserved.</p>
+</footer>
+
+<div id="cart-panel">
+ <div class="cart-content">
+  <div class="cart-head">
+   <h2>Your Shopping Cart</h2>
+   <button class="close" onclick="closeCart()">×</button>
+  </div>
+  <div id="cart-items"></div>
+  <div class="total">Total: GH₵ <span id="cart-total">0.00</span></div>
+  <button class="checkout" onclick="checkout()">PROCEED TO CHECKOUT</button>
+  <p class="note">Sample store checkout. Secure payment will be activated after we connect the Paystack backend. No payment is collected in this version.</p>
+ </div>
+</div>
+
+<script>
+const collections = {
+ Jewellery: {
+  count:50,
+  nouns:["Beaded Necklace","Brass Bracelet","Gold-tone Earrings","Traditional Waist Beads","African Pendant","Adinkra Necklace","Statement Ring","Beaded Anklet","Cowrie Shell Necklace","Handcrafted Jewellery Set"],
+  styles:["Royal","Ashanti","Heritage","Artisan","Golden","Traditional"]
+ },
+ Kente: {
+  count:50,
+  nouns:["Bonwire Kente Cloth","Royal Kente Stole","Traditional Kente Wrap","Kente Fabric Panel","Ceremonial Kente","Kente Scarf","Kente Shawl","Woven Kente Design","Kente Cloth Set","Premium Kente Textile"],
+  styles:["Royal","Ashanti","Golden","Heritage","Ceremonial","Classic"]
+ },
+ Artefacts: {
+  count:70,
+  nouns:["Wooden Sculpture","Traditional Mask","Carved Figurine","Brass Ornament","Ceremonial Stool","African Drum","Adinkra Symbol Art","Decorative Bowl","Hand-carved Statue","Cultural Wall Art","Traditional Calabash","Bronze Figure","Carved Animal","Heritage Ornament"],
+  styles:["Ashanti","Ancient","Royal","Artisan","Traditional","Heritage"]
+ },
+ Clothing: {
+  count:50,
+  nouns:["African Print Shirt","Kente Jacket","Traditional Dress","African Print Skirt","Handwoven Bag","Kente Tie","African Headwrap","Print Trousers","Cultural Sandals","Heritage Tote"],
+  styles:["Modern","Royal","Classic","Heritage","Artisan","Contemporary"]
+ },
+ Heritage: {
+  count:50,
+  nouns:["Adinkra Wall Hanging","Ancestral-Inspired Artwork","Heritage Gift Set","Traditional Symbol Decor","African Craft Collection","Cultural Keepsake","Handcrafted Heritage Piece","African Story Art","Symbolic Ornament","Heritage Display Piece"],
+  styles:["Ancestral","Royal","Sacred-inspired","Traditional","Heritage","Artisan"]
+ }
+};
+
+const pictures = {
+ Jewellery:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700",
+ Kente:"https://images.unsplash.com/photo-1590736969955-71cc94901144?w=700",
+ Artefacts:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=700",
+ Clothing:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700",
+ Heritage:"https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=700"
+};
+
+const products=[];
+let cart=[];
+
+Object.entries(collections).forEach(([category,data])=>{
+ for(let i=0;i<data.count;i++){
+  const noun=data.nouns[i%data.nouns.length];
+  const style=data.styles[Math.floor(i/data.nouns.length)%data.styles.length];
+  const name=style+" "+noun;
+  const base={Jewellery:80,Kente:250,Artefacts:100,Clothing:120,Heritage:100}[category];
+  products.push({
+   id:category.slice(0,3).toUpperCase()+"-"+String(i+1).padStart(3,"0"),
+   name:name,
+   category:category,
+   price:base+((i*37)%450),
+   image:pictures[category]
+  });
+ }
+});
+
+function renderCategories(){
+ const el=document.getElementById("category-list");
+ el.innerHTML=Object.entries(collections).map(([name,data])=>
+ `<div class="category" onclick="chooseCategory('${name}')">
+  <strong>${name==="Clothing"?"Clothing & Accessories":name==="Heritage"?"Heritage Collection":name}</strong>
+  <p style="font-size:12px;color:#888;margin-top:8px">${data.count} sample items</p>
+ </div>`).join("");
+}
+
+function chooseCategory(name){
+ document.getElementById("filter").value=name;
+ document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+ renderProducts();
+}
+
+function renderProducts(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const category=document.getElementById("filter").value;
+ const sort=document.getElementById("sort").value;
+ let list=products.filter(p=>
+  (category==="All"||p.category===category)&&
+  (p.name.toLowerCase().includes(query)||p.id.toLowerCase().includes(query))
+ );
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);
+ if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ document.getElementById("result-count").textContent=list.length+" sample products";
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <article class="product">
+  <img src="${p.image}" alt="${p.name}" loading="lazy">
+  <div class="product-info">
+   <small>${p.category.toUpperCase()} · ${p.id}</small>
+   <h3>${p.name}</h3>
+   <p class="price">GH₵ ${p.price.toFixed(2)}</p>
+   <div class="actions">
+    <button class="add" onclick="addToCart('${p.id}')">ADD TO CART</button>
+    <button class="buy" onclick="buyNow('${p.id}')">BUY NOW</button>
+   </div>
+  </div>
+ </article>`).join("");
+}
+
+function addToCart(id){
+ const found=cart.find(item=>item.id===id);
+ if(found)found.qty++;
+ else cart.push({id,qty:1});
+ updateCart();
+ alert("Product added to your cart.");
+}
+
+function buyNow(id){
+ const found=cart.find(item=>item.id===id);
+ if(found)found.qty++;
+ else cart.push({id,qty:1});
+ updateCart();
+ openCart();
+}
+
+function updateCart(){
+ const count=cart.reduce((sum,item)=>sum+item.qty,0);
+ document.getElementById("cart-count").textContent=count;
+ const total=cart.reduce((sum,item)=>{
+  const p=products.find(product=>product.id===item.id);
+  return sum+(p.price*item.qty);
+ },0);
+ document.getElementById("cart-total").textContent=total.toFixed(2);
+ document.getElementById("cart-items").innerHTML=cart.length?cart.map(item=>{
+  const p=products.find(product=>product.id===item.id);
+  return `<div class="cart-item">
+   <div><strong>${p.name}</strong><br><small>GH₵ ${p.price.toFixed(2)}</small><br>
+   <button onclick="changeQty('${p.id}',-1)">−</button>
+   ${item.qty}
+   <button onclick="changeQty('${p.id}',1)">+</button></div>
+   <button onclick="removeItem('${p.id}')">Remove</button>
+  </div>`;
+ }).join(""):"<p>Your cart is empty.</p>";
+}
+
+function changeQty(id,change){
+ const item=cart.find(p=>p.id===id);
+ if(!item)return;
+ item.qty+=change;
+ if(item.qty<=0)cart=cart.filter(p=>p.id!==id);
+ updateCart();
+}
+function removeItem(id){
+ cart=cart.filter(p=>p.id!==id);
+ updateCart();
+}
+function openCart(){
+ document.getElementById("cart-panel").style.display="flex";
+}
+function closeCart(){
+ document.getElementById("cart-panel").style.display="none";
+}
+function checkout(){
+ if(cart.length===0){alert("Your cart is empty.");return;}
+ alert("Your shopping cart is ready! Paystack checkout will be activated after we set up the secure payment backend.");
+}
+renderCategories();
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
+
