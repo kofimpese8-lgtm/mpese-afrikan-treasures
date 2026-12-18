@@ -83,22 +83,21 @@ html {
 }
 .hero small {
   display: inline-block;
+  white-space: nowrap;
   color: #B89B65;
-  letter-spacing: 4px;
-  animation: heritageReveal 2s ease-in-out both;
+  letter-spacing: 3px;
+  position: relative;
+  animation: heritageScroll 6s linear infinite;
 }
 
-@keyframes heritageReveal {
+@keyframes heritageScroll {
   0% {
-    opacity: 0;
-    transform: translateY(-15px);
-    letter-spacing: 8px;
+    transform: translateX(250px);
   }
   100% {
-    opacity: 1;
-    transform: translateY(0);
-    letter-spacing: 4px;
+    transform: translateX(-250px);
   }
+}
 }.hero {
   position: relative;
   overflow: visible;
