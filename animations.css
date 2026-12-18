@@ -120,6 +120,20 @@ html {
   to {
     transform: translateX(-100%);
   }
+}.hero small {
+  display: inline-block !important;
+  color: #B89B65;
+  animation: spinTagline 4s linear infinite !important;
+  transform-origin: center center;
+}
+
+@keyframes spinTagline {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 /* Continuous circular rotation */
 .hero small {
