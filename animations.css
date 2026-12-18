@@ -136,22 +136,24 @@ html {
     transform: rotate(360deg);
   }
 }
-/* Continuous circular rotation */
 .hero small {
   display: inline-block;
+  white-space: nowrap;
   color: #B89B65;
   letter-spacing: 4px;
-  animation: circleRotate 5s linear infinite;
-  transform-origin: center;
+
+  offset-path: circle(100px at 50% 50%);
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+
+  animation: taglineOrbit 8s linear infinite;
 }
 
-@keyframes circleRotate {
+@keyframes taglineOrbit {
   from {
-    transform: rotate(0deg);
+    offset-distance: 0%;
   }
   to {
-    transform: rotate(360deg);
-  }
-}
+    offset-distance: 100%;
   }
 }
