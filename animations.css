@@ -82,25 +82,25 @@ html {
   }
 }
 .hero small {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   display: inline-block;
   white-space: nowrap;
   color: #B89B65;
   letter-spacing: 3px;
-  position: relative;
-  animation: heritageScroll 6s linear infinite;
+  transform-origin: center;
+  animation: orbitText 12s linear infinite;
 }
 
-@keyframes heritageScroll {
-  0% {
-    transform: translateX(250px);
+@keyframes orbitText {
+  from {
+    transform: rotate(0deg) translateX(150px) rotate(0deg);
   }
-  100% {
-    transform: translateX(-250px);
+  to {
+    transform: rotate(360deg) translateX(150px) rotate(-360deg);
   }
 }
-}.hero {
-  position: relative;
-  overflow: visible;
 }
 
 /* Smooth circular movement */
