@@ -104,43 +104,29 @@ html {
   overflow: visible;
 }
 
-.hero small {
-  display: block;
-  width: max-content;
-  position: relative;
-  color: #B89B65;
-  letter-spacing: 4px;
-  animation: orbitText 6s linear infinite;
-}
-
-@keyframes orbitText {
-/* Smooth circular tagline movement */
+/* Continuous circular orbit */
 .hero {
   position: relative;
 }
 
 .hero small {
-  display: inline-block;
+  display: inline-block !important;
   position: absolute;
   left: 50%;
   top: 50%;
   width: max-content;
-  color: #B89B65;
-  letter-spacing: 4px;
   white-space: nowrap;
+  color: #806c4c;
+  letter-spacing: 4px;
 
-  offset-path: circle(100px);
-  offset-rotate: 0deg;
+  offset-path: path("M 0,-120 A 120,120 0 1,1 0,120 A 120,120 0 1,1 0,-120");
   offset-anchor: center;
+  offset-rotate: 0deg;
 
-  animation: circularJourney 8s linear infinite;
+  animation: heritageOrbit 8s linear infinite;
 }
 
-@keyframes circularJourney {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
+@keyframes heritageOrbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
 }
