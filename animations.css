@@ -5,6 +5,24 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Animated hero description */
+.hero p {
+  opacity: 0;
+  animation: descriptionReveal 1.5s ease forwards;
+  animation-delay: 0.7s;
+}
+
+@keyframes descriptionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;
