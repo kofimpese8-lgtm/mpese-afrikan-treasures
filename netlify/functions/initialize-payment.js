@@ -3,9 +3,18 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
-      body: JSON.stringify({ error: "Method not allowed" })
-    };
+      body: JSON.stringify({
+  email,
+  amount: Math.round(total * 100),
+  currency: "GHS",
+  callback_url: "https://mpeseafrikantreasures.netlify.app/",
+  metadata: {
+    cart: cart.map(item => ({
+      id: item.id,
+      qty: item.qty
+    }))
   }
+})
 
   try {
     const { email, cart } = JSON.parse(event.body || "{}");
