@@ -114,19 +114,33 @@ html {
 }
 
 @keyframes orbitText {
-  0% {
-    transform: translate(120px, 0);
+/* Smooth circular tagline movement */
+.hero {
+  position: relative;
+}
+
+.hero small {
+  display: inline-block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  color: #B89B65;
+  letter-spacing: 4px;
+  white-space: nowrap;
+
+  offset-path: circle(100px);
+  offset-rotate: 0deg;
+  offset-anchor: center;
+
+  animation: circularJourney 8s linear infinite;
+}
+
+@keyframes circularJourney {
+  from {
+    offset-distance: 0%;
   }
-  25% {
-    transform: translate(0, 80px);
-  }
-  50% {
-    transform: translate(-120px, 0);
-  }
-  75% {
-    transform: translate(0, -80px);
-  }
-  100% {
-    transform: translate(120px, 0);
+  to {
+    offset-distance: 100%;
   }
 }
